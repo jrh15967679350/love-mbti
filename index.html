@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>恋爱人格测试 | MBTI × 恋爱心理学</title>
+<style>
+:root {
+  --primary: #FF6B81; --primary-dark: #E85D72; --secondary: #C084FC;
+  --accent: #FCD34D; --bg: #FFF5F5; --card: #fff; --text: #2D3436;
+  --text2: #636E72; --text3: #B2BEC3;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 16px; color: var(--text); background: var(--bg);
+  -webkit-tap-highlight-color: transparent;
+}
+.page { display: none; }
+.page.active { display: block; }
+
+/* ===== 首页 ===== */
+.hero {
+  position: relative; padding: 60px 24px 50px; text-align: center;
+  background: linear-gradient(160deg, #FF6B81 0%, #FF8E9E 30%, #C084FC 70%, #A78BFA 100%);
+  border-radius: 0 0 50% 50% / 0 0 8% 8%; overflow: hidden;
+}
+.hero::after {
+  content: ''; position: absolute; bottom: -40px; left: -20px; right: -20px;
+  height: 80px; background: var(--bg); border-radius: 50% 50% 0 0;
+}
+.heart-icon { font-size: 64px; animation: float 3s ease-in-out infinite; position: relative; z-index: 1; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+.hero-title { font-size: 36px; font-weight: 700; color: #fff; margin-top: 12px; line-height: 1.3; text-shadow: 0 4px 16px rgba(0,0,0,.15); position: relative; z-index: 1; }
+.hero-subtitle { font-size: 16px; color: rgba(255,255,255,.85); margin-top: 8px; letter-spacing: 6px; position: relative; z-index: 1; }
+.main-content { padding: 16px 20px 40px; }
+.features { display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+.feat-card { display: flex; align-items: center; background: var(--card); border-radius: 16px; padding: 16px 20px; box-shadow: 0 2px 12px rgba(255,107,129,.06); }
+.feat-icon { font-size: 36px; margin-right: 14px; }
+.feat-title { font-size: 17px; font-weight: 600; } .feat-desc { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.start-btn { display: block; margin: 0 auto; padding: 20px 0; background: linear-gradient(135deg, #FF6B81, #C084FC); color: #fff; font-size: 22px; font-weight: 700; border-radius: 50px; text-align: center; letter-spacing: 4px; box-shadow: 0 10px 28px rgba(255,107,129,.35); border: none; width: 100%; cursor: pointer; transition: .2s; }
+.start-btn:active { opacity: .88; transform: scale(.98); }
+.history-link { display: block; text-align: center; margin-top: 24px; font-size: 15px; color: var(--secondary); background: none; border: none; cursor: pointer; }
+.footer-note { text-align: center; margin-top: 32px; font-size: 12px; color: var(--text3); }
+
+/* ===== 测试页 ===== */
+.test-wrap { min-height: 100vh; display: flex; flex-direction: column; padding: 20px; }
+.progress-wrap { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+.progress-track { flex: 1; height: 10px; background: #F5E0E4; border-radius: 5px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #FF6B81, #C084FC); border-radius: 5px; transition: width .4s ease; }
+.progress-label { font-size: 13px; color: var(--text2); white-space: nowrap; }
+.question-area { flex: 1; display: flex; flex-direction: column; }
+.q-number { font-size: 15px; color: var(--secondary); font-weight: 500; margin-bottom: 16px; }
+.q-text { font-size: 24px; font-weight: 600; line-height: 1.5; margin-bottom: 32px; }
+.option { display: block; width: 100%; padding: 20px; border-radius: 16px; background: var(--card); border: 2px solid #F5E0E4; margin-bottom: 14px; font-size: 16px; line-height: 1.5; text-align: left; cursor: pointer; transition: .2s; }
+.option:active { transform: scale(.98); box-shadow: 0 4px 16px rgba(255,107,129,.15); }
+.option.sel { border-color: var(--primary); background: linear-gradient(135deg, rgba(255,107,129,.08), rgba(192,132,252,.08)); box-shadow: 0 4px 16px rgba(255,107,129,.2); color: var(--primary-dark); font-weight: 500; }
+.bottom-bar { display: flex; align-items: center; padding-top: 12px; }
+.prev-btn { font-size: 15px; color: var(--text2); background: none; border: none; cursor: pointer; }
+.prev-btn.hidden { visibility: hidden; }
+.completing { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.completing-icon { font-size: 72px; animation: pulse 1.5s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.15);opacity:.8} }
+.completing-text { margin-top: 24px; font-size: 18px; color: var(--text2); }
+
+/* ===== 结果页 ===== */
+.type-card { background: linear-gradient(160deg, #FF6B81, #C084FC); padding: 40px 24px 36px; text-align: center; color: #fff; box-shadow: 0 8px 32px rgba(255,107,129,.3); }
+.type-emoji { font-size: 60px; } .type-code { font-size: 44px; font-weight: 800; letter-spacing: 10px; margin: 8px 0; text-shadow: 0 4px 16px rgba(0,0,0,.15); }
+.type-nickname { font-size: 20px; font-weight: 500; opacity: .9; letter-spacing: 2px; }
+.card { background: var(--card); border-radius: 20px; padding: 24px 20px; box-shadow: 0 2px 12px rgba(255,107,129,.06); margin: 16px; }
+.section-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+.section-text { font-size: 15px; line-height: 1.7; color: var(--text2); }
+.dim-row { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+.dim-label { width: 60px; font-size: 15px; font-weight: 600; flex-shrink: 0; padding-top: 2px; }
+.dim-bars { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.dim-bar-wrap { display: flex; align-items: center; gap: 10px; }
+.dim-bar { height: 18px; border-radius: 9px; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+.dim-pct { font-size: 12px; color: var(--text2); white-space: nowrap; min-width: 44px; }
+.list-item { display: flex; align-items: flex-start; font-size: 15px; line-height: 1.6; margin-bottom: 8px; }
+.list-bullet { color: var(--primary); font-weight: 700; margin-right: 10px; }
+.match-types { font-size: 24px; font-weight: 700; color: var(--secondary); }
+.advice-card { background: linear-gradient(135deg, rgba(255,107,129,.06), rgba(192,132,252,.06)); border: 1px solid rgba(255,107,129,.12); }
+.advice-text { font-size: 15px; line-height: 1.7; font-style: italic; }
+.disclaimer { text-align: center; font-size: 12px; color: var(--text3); padding: 16px 16px 120px; }
+.bottom-fixed { position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 12px; padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 14px)); background: var(--card); border-top: 1px solid #F5E0E4; z-index: 10; }
+.action-btn { flex: 1; padding: 16px 0; border-radius: 44px; font-size: 17px; font-weight: 600; text-align: center; cursor: pointer; border: none; transition: .2s; }
+.action-btn:active { transform: scale(.97); }
+.share-btn { background: linear-gradient(135deg, #FF6B81, #C084FC); color: #fff; box-shadow: 0 6px 18px rgba(255,107,129,.3); }
+.restart-btn { background: var(--card); color: var(--primary); border: 2px solid var(--primary); }
+
+/* ===== 分享弹窗 ===== */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100; justify-content: center; align-items: center; }
+.overlay.show { display: flex; }
+.share-modal { background: #fff; border-radius: 24px; padding: 32px 24px; width: 300px; text-align: center; }
+.sm-title { font-size: 20px; font-weight: 700; margin-bottom: 20px; }
+.sm-url { display: block; width: 100%; padding: 12px; font-size: 13px; border: 1px solid #eee; border-radius: 10px; text-align: center; color: var(--text2); margin-bottom: 16px; word-break: break-all; }
+.sm-copy { display: block; width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 30px; font-size: 17px; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+.sm-close { font-size: 14px; color: var(--text2); background: none; border: none; cursor: pointer; }
+.sm-copied { color: #00B894; font-size: 14px; margin-top: 8px; display: none; }
+
+/* 响应式 */
+@media (min-width: 768px) {
+  .hero { border-radius: 0 0 40% 40% / 0 0 15% 15%; }
+  .hero-title { font-size: 42px; }
+  .q-text { font-size: 28px; }
+  .main-content, .card, .test-wrap { max-width: 600px; margin-left: auto; margin-right: auto; }
+  .type-card { max-width: 600px; margin: 0 auto; border-radius: 0 0 28px 28px; }
+  .bottom-fixed { max-width: 600px; left: 50%; transform: translateX(-50%); border-radius: 20px 20px 0 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 首页 ==================== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="heart-icon">💕</div>
+    <div class="hero-title">你的恋爱人格<br>是什么？</div>
+    <div class="hero-subtitle">MBTI × 恋爱心理学</div>
+  </div>
+  <div class="main-content">
+    <div class="features">
+      <div class="feat-card"><span class="feat-icon">🧠</span><div><div class="feat-title">科学模型</div><div class="feat-desc">基于 MBTI 人格理论</div></div></div>
+      <div class="feat-card"><span class="feat-icon">💡</span><div><div class="feat-title">深度解析</div><div class="feat-desc">16 种恋爱人格全面分析</div></div></div>
+      <div class="feat-card"><span class="feat-icon">⏱️</span><div><div class="feat-title">快速完成</div><div class="feat-desc">24 题 · 约 3 分钟</div></div></div>
+    </div>
+    <button class="start-btn" onclick="startTest()">💖 开始测试</button>
+    <button class="history-link" id="historyBtn" style="display:none" onclick="viewHistory()">查看上次结果 →</button>
+    <div class="footer-note">本测试仅供娱乐，非临床心理评估</div>
+  </div>
+</div>
+
+<!-- ==================== 测试页 ==================== -->
+<div class="page" id="page-test">
+  <div class="test-wrap">
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <span class="progress-label" id="progressLabel">Q1/24</span>
+    </div>
+    <div class="question-area" id="questionArea"></div>
+    <div class="bottom-bar">
+      <button class="prev-btn hidden" id="prevBtn" onclick="goPrev()">← 上一题</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 结果页 ==================== -->
+<div class="page" id="page-result">
+  <div id="resultContent"></div>
+</div>
+
+<!-- ==================== 分享弹窗 ==================== -->
+<div class="overlay" id="shareOverlay">
+  <div class="share-modal">
+    <div class="sm-title">📤 分享你的结果</div>
+    <input class="sm-url" id="shareUrl" readonly onclick="this.select()">
+    <button class="sm-copy" onclick="copyLink()">📋 复制链接</button>
+    <button class="sm-close" onclick="closeShare()">关闭</button>
+    <div class="sm-copied" id="copiedMsg">✅ 已复制！发给朋友吧~</div>
+  </div>
+</div>
+
+<script>
+// ==================== 数据 ====================
+var QUESTIONS = [
+  {id:1,dim:'EI',q:'约会时，你更享受哪种方式？',o:[{t:'去热闹的场所，人越多越开心',s:'E'},{t:'找个安静的角落，享受二人世界',s:'I'}]},
+  {id:2,dim:'EI',q:'忙碌一周后，理想的周五晚上是？',o:[{t:'约上伴侣和一群朋友聚餐聚会',s:'E'},{t:'和伴侣在家里一起做饭看电影',s:'I'}]},
+  {id:3,dim:'EI',q:'单身时，你更倾向于？',o:[{t:'积极参加社交活动，主动认识新朋友',s:'E'},{t:'随缘等待，相信对的人会在对的时间出现',s:'I'}]},
+  {id:4,dim:'EI',q:'关于恋爱中的社交媒体分享，你更接近？',o:[{t:'喜欢发合照、晒日常，记录恋爱点滴',s:'E'},{t:'比较低调，觉得恋爱是两个人的私事',s:'I'}]},
+  {id:5,dim:'EI',q:'参加朋友婚礼时，你通常是？',o:[{t:'全场的焦点，跳舞聊天认识新朋友',s:'E'},{t:'安静地坐在一旁，观察和享受氛围',s:'I'}]},
+  {id:6,dim:'EI',q:'刚开始了解一个人时，你会？',o:[{t:'很快敞开心扉，分享自己的故事',s:'E'},{t:'慢慢来，需要足够的时间建立信任',s:'I'}]},
+  {id:7,dim:'SN',q:'表达爱意时，你更倾向于？',o:[{t:'用实际的行动来表达——做饭、接送、照顾生活',s:'S'},{t:'用浪漫的方式来表达——情书、惊喜、创意约会',s:'N'}]},
+  {id:8,dim:'SN',q:'规划与伴侣的未来时，你更关注？',o:[{t:'具体的事项——房子、存款、时间表',s:'S'},{t:'整体的愿景——共同的梦想、人生可能性',s:'N'}]},
+  {id:9,dim:'SN',q:'你觉得一份有意义的礼物是？',o:[{t:'对方明确说过想要的、实用的东西',s:'S'},{t:'对方没预料到的、有特殊含义的惊喜',s:'N'}]},
+  {id:10,dim:'SN',q:'和伴侣发生争执时，你首先会？',o:[{t:'回顾具体发生了什么，分析事实',s:'S'},{t:'思考背后的原因和深层的情感模式',s:'N'}]},
+  {id:11,dim:'SN',q:'理想的浪漫旅行是？',o:[{t:'提前做好攻略的精品度假，一切安排妥当',s:'S'},{t:'说走就走的冒险，探索未知的地方',s:'N'}]},
+  {id:12,dim:'SN',q:'你最能感受到被爱的时刻是？',o:[{t:'对方每天都在小事上用心、持续付出',s:'S'},{t:'对方为你描绘了一个令人向往的共同未来',s:'N'}]},
+  {id:13,dim:'TF',q:'和伴侣意见不合时，你的第一反应是？',o:[{t:'分析谁更有道理，找到逻辑上最优解',s:'T'},{t:'先照顾彼此的情绪，维护关系的和谐',s:'F'}]},
+  {id:14,dim:'TF',q:'选择伴侣时，你更看重？',o:[{t:'三观契合、生活目标一致、靠谱稳重',s:'T'},{t:'心动的感觉、灵魂的共鸣、情绪的链接',s:'F'}]},
+  {id:15,dim:'TF',q:'伴侣因为工作不顺而沮丧，你会？',o:[{t:'帮 Ta 分析问题、提供解决方案',s:'T'},{t:'倾听、共情、让 Ta 感受到被理解',s:'F'}]},
+  {id:16,dim:'TF',q:'关于「爱是什么」，你最认同？',o:[{t:'爱是一种承诺和选择，需要理性经营',s:'T'},{t:'爱是一种感觉和链接，需要用心感受',s:'F'}]},
+  {id:17,dim:'TF',q:'结束一段关系时，通常你会？',o:[{t:'理性分析后做出决定，然后果断向前看',s:'T'},{t:'情感上很难抽离，需要较长的时间消化',s:'F'}]},
+  {id:18,dim:'TF',q:'情人节你更想要？',o:[{t:'一件精心挑选的实用礼物',s:'T'},{t:'一场极度浪漫的仪式感体验',s:'F'}]},
+  {id:19,dim:'JP',q:'在恋爱关系中，你更倾向于？',o:[{t:'明确关系阶段，有清晰的进展和规划',s:'J'},{t:'随遇而安，让关系自然地发展下去',s:'P'}]},
+  {id:20,dim:'JP',q:'安排约会时，你通常是？',o:[{t:'提前好几天就计划好时间地点',s:'J'},{t:'根据当天的心情临时决定去哪里',s:'P'}]},
+  {id:21,dim:'JP',q:'同居后，你更希望？',o:[{t:'家务分工明确，生活有条不紊',s:'J'},{t:'灵活安排，谁有空谁做，不必太刻板',s:'P'}]},
+  {id:22,dim:'JP',q:'如果要求婚，你更接近的风格是？',o:[{t:'提前精心策划每一个细节',s:'J'},{t:'在某个自然流露的瞬间冲动求婚',s:'P'}]},
+  {id:23,dim:'JP',q:'在恋爱中让你最焦虑的是？',o:[{t:'关系状态不明确、未来不确定',s:'J'},{t:'生活变得太规律、缺少新鲜感',s:'P'}]},
+  {id:24,dim:'JP',q:'周末和伴侣怎么过，你习惯？',o:[{t:'周五之前就大概想好要做什么',s:'J'},{t:'周六早上睡醒再决定',s:'P'}]}
+];
+
+var RESULTS = {
+INTJ:{type:'INTJ',nickname:'爱情建筑师',emoji:'🏛️',overview:'在爱情中，你就像一位高瞻远瞩的建筑师。你不轻易动心，但一旦认定一个人，就会用全部的理性和智慧去构建一段稳固而深刻的关系。你追求的不是短暂的激情，而是可以经得起时间考验的灵魂伴侣。',loveStyle:'你的爱是深沉而有策略的——你不会随意表白，而是在暗中观察、思考、评估。当你确定对方是"对的人"，你会展现出令人惊讶的忠诚和投入。你用头脑去爱，但那份爱一旦建立，就坚如磐石。',strengths:['极度忠诚——你选择的伴侣就是你的终身合伙人，绝不轻易放弃','独立思考——不会被外界的声音干扰，清楚自己要什么','长远规划——你会为两个人的未来制定清晰的蓝图'],challenges:['有时过于理性，伴侣可能感到你的情感不够外露','高标准可能让对方觉得压力很大','不太擅长表达即时的温暖和甜言蜜语'],idealPartner:'ENFP / ENTP',advice:'试着在理性之外，偶尔也让心来做决定——有时候"没有任何理由，就是想对你好"比任何逻辑都更能打动对方。'},
+INTP:{type:'INTP',nickname:'爱情哲学家',emoji:'🔬',overview:'你以独特的视角看待爱情——它对你来说是一个值得探索的宇宙。你会像研究一门学问一样去理解伴侣，对 Ta 的内心世界充满好奇。你的爱不是炽热的火焰，而是一条深邃的河流，安静但从不枯竭。',loveStyle:'你不会被传统的恋爱脚本所束缚。你的爱是自由、开放、充满智识碰撞的。你需要一个能和你一起探讨人生的伴侣，一个能理解你的奇怪脑洞、欣赏你的独特思维的人。',strengths:['给予伴侣极大的自由和空间，不粘人、不控制','善于从多个角度理解问题，包容力强','一旦找到心智契合的人，会展现出令人惊喜的温柔'],challenges:['有时太过抽离，让伴侣怀疑你"到底在不在乎"','不擅长处理强烈的情绪冲突，倾向于回避','可能过于沉浸在自己的精神世界，忽略了现实的浪漫'],idealPartner:'INFJ / ENTJ',advice:'爱情不仅需要思考，也需要感受。偶尔放下分析，只是牵着 Ta 的手，什么都不想——那种"在场"本身就是最温柔的告白。'},
+ENTJ:{type:'ENTJ',nickname:'爱情司令官',emoji:'⚔️',overview:'在爱情中，你是一位天生的领袖。你主动、果敢、目标明确——当你喜欢一个人，你会毫不犹豫地采取行动。你渴望一段能共同成长的强大联盟，你的伴侣既是你的爱人，也是你征服世界的最佳拍档。',loveStyle:'你的爱是大胆而热烈的。你不会玩暧昧和试探的游戏，而是直接表达、主动追求。你希望关系像一支精锐的团队——高效、有目标、彼此成就。',strengths:['极强的行动力——喜欢就去追，有问题就去解决','能激励伴侣变得更好，是 Ta 最好的啦啦队长','在关系中勇于承担责任，是可靠的后盾'],challenges:['有时太过强势，可能无意中压制了伴侣的想法','对效率的追求可能让浪漫的细节被忽略','需要学会"示弱"——不是所有事都需要你来掌控'],idealPartner:'INTP / INFP',advice:'最强的人不是永远冲锋在前，而是懂得在爱人面前卸下盔甲。偶尔让 Ta 来保护你、照顾你，也是一种力量。'},
+ENTP:{type:'ENTP',nickname:'爱情辩论家',emoji:'🎭',overview:'你是爱情中永远的"有趣灵魂"。对你来说，最好的恋爱是一场永不结束的精彩对话。你风趣、机智、充满魅力，总能用你的幽默和智慧点燃对方。你追求的是一段不断有新发现、不断在进化的关系。',loveStyle:'你的爱是活泼而自由的。你喜欢和伴侣进行思想交锋，在争论中擦出火花。你不会墨守成规，而是不断为关系注入新鲜感——新的体验、新的话题、新的冒险。',strengths:['极具魅力和幽默感，和你在一起永远不会无聊','思维灵活，能快速适应关系中的变化和挑战','善于发现伴侣身上别人看不到的闪光点'],challenges:['有时爱"抬杠"，可能在对方需要安慰时仍在辩论','对一成不变的日常容易感到厌倦','可能因为太享受追逐的过程，而在确定关系后有所懈怠'],idealPartner:'INFJ / INTJ',advice:'最精彩的辩论也比不上一个踏实的拥抱。有时对方不需要你的机智，只需要你的一句"我在，我懂"。'},
+INFJ:{type:'INFJ',nickname:'爱情预言家',emoji:'🔮',overview:'你是爱情中最深邃的灵魂。你有惊人的直觉——常常一眼就能看透一个人。你寻找的不是表面的吸引，而是灵魂深处的共鸣。你的爱是安静的、深刻的、近乎神圣的——你渴望一段超越世俗的灵魂联结。',loveStyle:'你的爱是温柔而坚定的。你仿佛能读懂伴侣的心，在 Ta 开口之前就知道 Ta 需要什么。你付出得深沉，但同时也需要被真正地理解——一个能看穿你层层保护壳、触达你柔软内心的人。',strengths:['极度细腻的同理心，能让伴侣感受到前所未有的被理解','对关系有深刻的洞察力，能预见并化解潜在问题','一旦认定了你，会用一生去守护和滋养这段关系'],challenges:['过度理想化爱情，现实中容易失望','有时太在意伴侣的感受，却忘了照顾自己','不善于表达自己的需求，期待对方"自然而然就懂"'],idealPartner:'ENTP / ENFP',advice:'你值得被温柔以待，包括来自你自己。在照顾全世界之前，先照顾好自己。请相信——真正的灵魂伴侣，也会想听你说"我需要你"。'},
+INFP:{type:'INFP',nickname:'爱情诗人',emoji:'🕊️',overview:'你怀揣着一个关于爱情的美丽童话。对你来说，爱是世界上最神圣的事物——你渴望纯粹、真挚、不分彼此的灵魂融合。你的内心住着一个浪漫诗人，每一段感情都是一首未完的诗。',loveStyle:'你的爱是温柔、忠诚且充满想象力的。你会用最细腻的心思去了解伴侣的每一个角落。你追求的是深度的情感共鸣和价值观的契合——你无法忍受肤浅的关系。',strengths:['无条件的接纳和包容——你看到的是对方的本质而非表象','情感极其丰富和真诚，能给伴侣最温暖的抚慰','忠诚度极高，愿意为爱付出和牺牲'],challenges:['有时太过沉浸在自己的情感世界，与现实脱节','容易把伴侣理想化，当现实不符时深受打击','在冲突中可能退避或过度自责'],idealPartner:'ENFJ / ENTJ',advice:'你的深情是天赋，不是弱点。但要记住——真正健康的爱不需要你牺牲自己。最好的关系是你依然是你，只是多了一个愿意欣赏你的人。'},
+ENFJ:{type:'ENFJ',nickname:'爱情守护者',emoji:'🌞',overview:'你是爱情中的温暖阳光。你天生就能感知到伴侣的情绪和需求，并本能地想要去照顾和滋养这段关系。对你来说，爱就是看着自己爱的人在自己呵护下闪闪发光。你是恋爱中最主动的给予者。',loveStyle:'你的爱是热烈、慷慨且无微不至的。你会花很多心思让伴侣开心——一个惊喜、一句鼓励、一次精心安排的约会。你相信爱是需要行动的，而你从不吝啬付出。',strengths:['无与伦比的共情能力，是伴侣最好的情感支持者','积极主动经营关系，让爱情始终保持温度','善于激励和引导，能帮助伴侣成为更好的自己'],challenges:['可能过度付出，忽略了自己的需求','有时太想"帮助"对方，反而让伴侣感到被控制','在冲突中倾向于过度妥协来维持和谐'],idealPartner:'INFP / ISFP',advice:'你给了世界太多温暖，请别忘了你自己也需要被温暖。最好的关系不是单向的付出，而是两个人互相成为彼此的港湾。'},
+ENFP:{type:'ENFP',nickname:'爱情探险家',emoji:'🦋',overview:'你是爱情中最自由奔放的灵魂！对你来说，恋爱是一场盛大的冒险——充满了可能性、惊喜和无限的热情。你爱得热烈而真诚，每一次心动都像第一次恋爱那样令人兴奋。',loveStyle:'你的爱是充满能量和感染力的。你会用你的热情点燃伴侣，带 Ta 去探索这个世界。你相信爱情应该是有趣的、成长的、永远在进化的。你不设限，勇敢追爱。',strengths:['极强的热情和感染力，让恋爱关系充满活力和乐趣','对新事物的开放态度，让伴侣感受到无限可能','真诚和坦率，不玩心机，爱就大声说出来'],challenges:['有时注意力转移太快，让伴侣感到不稳定','可能在多个心动对象之间摇摆不定','对"下一个可能性"的兴奋可能干扰对现有关系的投入'],idealPartner:'INTJ / INFJ',advice:'你的热情是你最大的魅力，但真正的爱情不在于不断寻找新的刺激，而在于在同一个人的身上，发现更深层的惊喜。'},
+ISTJ:{type:'ISTJ',nickname:'爱情守护神',emoji:'🛡️',overview:'你是爱情中最可靠的基石。你不说华丽的誓言，但你做的每一件事都在兑现承诺。你的爱不是烟花，而是灯塔——稳定、持久、永不熄灭。对你来说，爱就是"无论发生什么，我都在"。',loveStyle:'你的爱是踏实而坚定的。你通过行动表达爱——按时接送她、记住她的习惯、把承诺一一兑现。你不会随意说"我爱你"，但你的每一个行为都在说。',strengths:['极度可靠——答应了的事一定会做到，是伴侣最安心的后盾','忠诚不渝，视承诺为生命','用行动而非言语表达爱，细水长流却最长情'],challenges:['有时太务实，可能忽略了感情中需要的浪漫和惊喜','不太擅长表达情感，伴侣可能误以为你"不在乎"','对新事物的接受速度较慢，可能显得固执'],idealPartner:'ESFP / ESTP',advice:'你不需要变成另一个人，但偶尔打破一次计划、说一句意料之外的情话——那些"不按套路出牌"的瞬间，会成为伴侣心中最珍贵的回忆。'},
+ISFJ:{type:'ISFJ',nickname:'爱情守护天使',emoji:'🌸',overview:'你是爱情中最温柔的存在。你的爱像春日的暖阳——不刺眼，但足以融化一切冰冷。你总是默默关注伴侣的需求，在 Ta 开口之前就已经做好了准备。你用每一个微小但坚定的行动，编织着一张温柔的爱情之网。',loveStyle:'你的爱是细腻而无微不至的。你会记住伴侣爱吃的菜、Ta 重要的日子、Ta 无意中提到的小心愿。你的付出不求回报，看到 Ta 开心就是你的幸福。',strengths:['极强的细心和耐心，让伴侣感受到无微不至的关怀','默默付出，不求回报，是最温柔可靠的伴侣','善于营造安稳温馨的家庭氛围'],challenges:['有时太过迁就，自己的需求被长期忽略','不太会说"不"，容易被消耗','在冲突时倾向于回避，问题可能被掩埋'],idealPartner:'ESTP / ENTP',advice:'你的温柔是世界上最珍贵的礼物——但也请你偶尔收下别人的好意。被爱和爱人一样重要，请允许自己也被温柔以待。'},
+ESTJ:{type:'ESTJ',nickname:'爱情执行官',emoji:'📋',overview:'你是爱情中最可靠的CEO。你认真对待感情的每一个细节，把关系当作最重要的"事业"来经营。你相信好的爱情不是凭空出现的——而是两个人共同努力、高效合作的结果。',loveStyle:'你的爱是有条理、有担当的。你会把两个人的生活安排得井井有条，让伴侣感受到前所未有的安全感。你的爱不是甜言蜜语，而是"交给我来办"。',strengths:['极其负责任——说到做到，从不逃避关系中的义务','出色的组织能力，让两个人的生活稳定而高效','保护欲强，是伴侣最坚实的依靠'],challenges:['有时显得太过严肃，缺乏恋爱中的轻松感','可能把关系当作"项目管理"来对待，忽略了感性的部分','需要学会接受不完美——感情不是KPI'],idealPartner:'ISFP / INFP',advice:'你习惯了用肩膀撑起一切，但偶尔靠在 Ta 肩上也无妨。最好的关系不是一个人扛，而是两个人一起走。'},
+ESFJ:{type:'ESFJ',nickname:'爱情大管家',emoji:'💝',overview:'你是天生的"爱情管家"——热情、周到、善解人意。你喜欢照顾伴侣的生活起居，让 Ta 感受到被宠爱的幸福。对你来说，爱情就是两个人一起编织温暖而热闹的小日子。',loveStyle:'你的爱是温暖而热烈的。你喜欢通过实际的行动来表达——一桌可口的饭菜、一场精心安排的聚会、一份恰到好处的关心。你享受"被需要"的感觉，也希望自己的付出能被看见和珍惜。',strengths:['温暖体贴——总是第一个察觉到伴侣的需求','擅长营造温馨的氛围，让关系充满烟火气的幸福','重视传统和仪式感，让重要时刻变得特别'],challenges:['有时过度需要对方的认可和回应','可能会因为太在意"别人怎么看"而忽略自己的真实感受','在付出与回报之间可能感到不平衡'],idealPartner:'ISTP / INTP',advice:'你的爱是这世间最温暖的烟火气。请记住——你本身就很珍贵，不需要通过不断地付出来证明自己的价值。你的存在，本身就已经是礼物。'},
+ISTP:{type:'ISTP',nickname:'爱情匠人',emoji:'🛠️',overview:'你在爱情中是冷静而务实的"匠人"。你不喜欢复杂的感情游戏，也不擅长说浪漫的情话——但你会在伴侣遇到问题时第一个站出来，用行动解决问题。你的爱是沉默但有力的。',loveStyle:'你的爱是自由而不粘腻的。你需要自己的空间，也给对方足够的空间。你喜欢和伴侣一起做具体的事——修理东西、户外运动、解决实际问题。你的浪漫是实用主义的。',strengths:['给伴侣极大的个人空间，不控制不纠缠','在危机时刻极度可靠，是伴侣的"急救员"','实事求是，不玩情感操纵的游戏'],challenges:['情感表达过于含蓄，让伴侣感觉不到你的热情','可能显得过于独立，伴侣觉得自己"不被需要"','回避情绪化的对话，可能在关键时刻"人间蒸发"'],idealPartner:'ESFJ / ESTJ',advice:'解决问题不等于表达爱意。有时对方不需要你"修理"什么——只是想要你停下来，看进 Ta 的眼睛，说一句"有你在真好"。'},
+ISFP:{type:'ISFP',nickname:'爱情艺术家',emoji:'🎨',overview:'你是一颗温柔而敏感的灵魂，在爱情中追求美、真实和感官的共鸣。你的心是柔软的，能感受到最细微的情感波动。你喜欢用行动和创造来表达爱——一首歌、一幅画、一次用心安排的约会。',loveStyle:'你的爱是安静而深情的。你活在此刻，享受和伴侣在一起的每一个当下。你不会过多计划未来，但你珍惜现在的每一秒。你的爱是感官的——一个拥抱的温度、一个眼神的交流。',strengths:['极强的审美和感受力，能创造美好的二人世界','包容力强，不评判伴侣，让 Ta 可以安心做自己','活在当下的能力让每一刻都充满真实的情感'],challenges:['不擅长表达内心复杂的情感，有时让伴侣摸不透','对冲突极度敏感，可能为了避开争执而沉默','长期规划能力较弱，伴侣可能感到未来不够清晰'],idealPartner:'ENFJ / ESTJ',advice:'你的心是一座美丽的花园——不要只在心里开花，试着邀请 Ta 走进来看看。那些你以为"不用说"的感受，说出来了才是真正的连接。'},
+ESTP:{type:'ESTP',nickname:'爱情冒险王',emoji:'🔥',overview:'你是恋爱中的"肾上腺素"！能量充沛、魅力四射、行动力爆表。你喜欢就去追，从不犹豫。你的恋爱是一场充满刺激和欢笑的冒险——和你在的人永远不无聊。',loveStyle:'你的爱是直接而炽热的。你会用行动来证明——带你吃最好吃的、玩最好玩的、体验最刺激的。你不会纠结于"关系是什么状态"，而是享受每一个当下的快乐。',strengths:['极强的行动力和决断力——喜欢就追，从不内耗','擅长制造惊喜和新鲜感，让恋爱充满刺激','幽默风趣，是伴侣最好的"玩伴"'],challenges:['有时太过冲动，可能没考虑清楚就进入一段关系','不够细腻，可能忽略伴侣深层次的情感需求','在需要深刻承诺的时候，可能显得有些闪烁'],idealPartner:'ISFJ / ISTJ',advice:'追求刺激是你最迷人的地方，但你有没有试过——在同一个人的身上，用同样的热情去发现日复一日中的新鲜感？那可能是比任何冒险都更加刺激的体验。'},
+ESFP:{type:'ESFP',nickname:'爱情派对女王/国王',emoji:'🎉',overview:'你是恋爱中的"快乐制造机"！你就是阳光本身——走到哪里都自带光芒和欢声笑语。你爱得热烈、真诚、全情投入。和你恋爱就像一场永远不会散场的派对。',loveStyle:'你的爱是耀眼而具有感染力的。你享受恋爱中的每一个甜蜜时刻——一起大笑、一起跳舞、一起制造美好回忆。你不会藏着掖着自己的感情，爱就是爱，热烈又坦诚。',strengths:['极强的快乐感染力，让伴侣感受到满满的幸福感','活在当下的能力让每一段相处都充满能量','真诚坦率，不隐藏自己的情感和想法'],challenges:['可能对"稳定"感到不适，需要持续的刺激来维持兴趣','在需要深度思考的时候可能缺乏耐心','情绪起伏较大，伴侣可能感到"跟不上"你的节奏'],idealPartner:'ISTJ / INTJ',advice:'你的光芒足以照亮整个世界——但最亮的光也最需要休息。不用为了维持快乐的表象而压抑真实的疲惫。最好的关系，是你不需要表演的地方。'}
+};
+
+// ==================== 状态与逻辑 ====================
+var state = { page: 'home', questions: [], ci: 0, answers: [], selIdx: null, anim: false, result: null };
+
+function shuffle(a) { var r = a.slice(); for (var i = r.length-1; i>0; i--) { var j = Math.floor(Math.random()*(i+1)); var t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
+
+function showPage(id) {
+  state.page = id;
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById('page-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+  if (id === 'home') {
+    var saved = localStorage.getItem('mbti_result');
+    document.getElementById('historyBtn').style.display = saved ? 'block' : 'none';
+  }
+}
+
+function startTest() {
+  state.questions = shuffle(QUESTIONS);
+  state.ci = 0; state.answers = []; state.selIdx = null; state.anim = false; state.result = null;
+  showPage('test');
+  renderQuestion();
+  saveProgress();
+}
+
+function renderQuestion() {
+  var q = state.questions[state.ci];
+  var total = state.questions.length;
+  document.getElementById('progressFill').style.width = Math.round((state.answers.length / total) * 100) + '%';
+  document.getElementById('progressLabel').textContent = 'Q' + (state.answers.length + 1) + '/' + total;
+  var prevBtn = document.getElementById('prevBtn');
+  prevBtn.classList.toggle('hidden', state.ci === 0);
+
+  var html = '<div class="question-area"><div class="q-number">第 ' + (state.ci + 1) + ' 题</div>';
+  html += '<div class="q-text">' + q.q + '</div>';
+  q.o.forEach(function(o, i) {
+    var cls = state.selIdx === i ? 'option sel' : 'option';
+    html += '<button class="' + cls + '" onclick="selectOption(' + i + ', \'' + o.s + '\', \'' + q.dim + '\')">' + o.t + '</button>';
+  });
+  html += '</div>';
+  document.getElementById('questionArea').innerHTML = html;
+}
+
+function selectOption(idx, score, dim) {
+  if (state.anim) return;
+  state.selIdx = idx; state.anim = true;
+  renderQuestion();
+
+  setTimeout(function() {
+    state.answers.push({ questionId: state.questions[state.ci].id, dimension: dim, score: score });
+    state.ci++; state.selIdx = null; state.anim = false;
+    if (state.ci >= state.questions.length) {
+      finishTest();
+    } else {
+      renderQuestion();
+      saveProgress();
+    }
+  }, 350);
+}
+
+function goPrev() {
+  if (state.ci <= 0 || state.anim) return;
+  state.answers.pop(); state.ci--; state.selIdx = null;
+  renderQuestion();
+}
+
+function finishTest() {
+  // 计分
+  var scores = { E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0 };
+  state.answers.forEach(function(a) { scores[a.score]++; });
+  var type = '';
+  type += scores.E >= scores.I ? 'E' : 'I';
+  type += scores.S >= scores.N ? 'S' : 'N';
+  type += scores.T >= scores.F ? 'T' : 'F';
+  type += scores.J >= scores.P ? 'J' : 'P';
+
+  // 百分比
+  var dimCfg = [
+    { key:'EI', a:'E', b:'I', la:'E·I', ac:'#FF6B81', bc:'#74B9FF' },
+    { key:'SN', a:'S', b:'N', la:'S·N', ac:'#00CEC9', bc:'#C084FC' },
+    { key:'TF', a:'T', b:'F', la:'T·F', ac:'#FD79A8', bc:'#FDCB6E' },
+    { key:'JP', a:'J', b:'P', la:'J·P', ac:'#E17055', bc:'#55EFC4' }
+  ];
+  var strengths = {};
+  dimCfg.forEach(function(d) {
+    var t = scores[d.a] + scores[d.b] || 1;
+    strengths[d.key] = {};
+    strengths[d.key][d.a] = Math.round(scores[d.a] / t * 100);
+    strengths[d.key][d.b] = Math.round(scores[d.b] / t * 100);
+  });
+
+  state.result = { type: type, strengths: strengths };
+  localStorage.setItem('mbti_result', JSON.stringify(state.result));
+  localStorage.removeItem('mbti_progress');
+
+  // 显示完成动画
+  document.getElementById('questionArea').innerHTML =
+    '<div class="completing"><div class="completing-icon">✨</div><div class="completing-text">正在生成你的恋爱人格报告...</div></div>';
+  document.getElementById('prevBtn').classList.add('hidden');
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressLabel').textContent = '完成!';
+
+  setTimeout(function() { renderResult(); }, 1200);
+}
+
+function renderResult() {
+  var r = RESULTS[state.result.type];
+  var dimCfg = [
+    { key:'EI', a:'E', b:'I', la:'E · I', ac:'#FF6B81', bc:'#74B9FF' },
+    { key:'SN', a:'S', b:'N', la:'S · N', ac:'#00CEC9', bc:'#C084FC' },
+    { key:'TF', a:'T', b:'F', la:'T · F', ac:'#FD79A8', bc:'#FDCB6E' },
+    { key:'JP', a:'J', b:'P', la:'J · P', ac:'#E17055', bc:'#55EFC4' }
+  ];
+
+  var dimsHtml = '';
+  dimCfg.forEach(function(d) {
+    var v = state.result.strengths[d.key];
+    dimsHtml += '<div class="dim-row"><div class="dim-label">' + d.la + '</div><div class="dim-bars">' +
+      '<div class="dim-bar-wrap"><div class="dim-bar" style="width:' + v[d.a] + '%;background:' + d.ac + '"></div><span class="dim-pct">' + d.a + ' ' + v[d.a] + '%</span></div>' +
+      '<div class="dim-bar-wrap"><div class="dim-bar" style="width:' + v[d.b] + '%;background:' + d.bc + '"></div><span class="dim-pct">' + d.b + ' ' + v[d.b] + '%</span></div>' +
+      '</div></div>';
+  });
+
+  var strengthsHtml = r.strengths.map(function(s) { return '<div class="list-item"><span class="list-bullet">•</span>' + s + '</div>'; }).join('');
+  var challengesHtml = r.challenges.map(function(s) { return '<div class="list-item"><span class="list-bullet">•</span>' + s + '</div>'; }).join('');
+
+  var resultHtml =
+    '<div class="type-card"><div class="type-emoji">' + r.emoji + '</div><div class="type-code">' + state.result.type + '</div><div class="type-nickname">' + r.nickname + '</div></div>' +
+    '<div class="card"><div class="section-title">你的恋爱人格维度</div>' + dimsHtml + '</div>' +
+    '<div class="card"><div class="section-title">💕 你的恋爱风格</div><div class="section-text">' + r.overview + '</div><div class="section-text" style="margin-top:14px">' + r.loveStyle + '</div></div>' +
+    '<div class="card"><div class="section-title">✨ 你的恋爱优势</div>' + strengthsHtml + '</div>' +
+    '<div class="card"><div class="section-title">🌱 成长方向</div>' + challengesHtml + '</div>' +
+    '<div class="card"><div class="section-title">💘 最佳恋爱配型</div><div class="match-types">' + r.idealPartner + '</div></div>' +
+    '<div class="card advice-card"><div class="section-title">💌 给你的恋爱建议</div><div class="advice-text">' + r.advice + '</div></div>' +
+    '<div class="disclaimer">本测试仅供娱乐，非临床心理评估</div>' +
+    '<div class="bottom-fixed"><button class="action-btn share-btn" onclick="doShare()">📤 分享结果</button><button class="action-btn restart-btn" onclick="restart()">🔄 重新测试</button></div>';
+
+  document.getElementById('resultContent').innerHTML = resultHtml;
+  showPage('result');
+
+  // 维度条动画
+  setTimeout(function() {
+    document.querySelectorAll('.dim-bar').forEach(function(b) {
+      b.style.transition = 'width 1.2s cubic-bezier(.4,0,.2,1)';
+    });
+  }, 100);
+
+  // 更新分享 URL（不带结果参数，点开就是首页）
+  var url = window.location.origin + window.location.pathname;
+  document.getElementById('shareUrl').value = url;
+  window.currentShareUrl = url;
+}
+
+function doShare() {
+  // 分享纯首页链接，不透露结果
+  var url = window.location.origin + window.location.pathname;
+  window.currentShareUrl = url;
+  document.getElementById('shareUrl').value = url;
+
+  // 优先使用 Web Share API（移动端原生分享）
+  if (navigator.share) {
+    var r = RESULTS[state.result.type];
+    navigator.share({
+      title: '我的恋爱人格是 ' + state.result.type + ' · ' + r.nickname,
+      text: '我的恋爱人格是 ' + state.result.type + '「' + r.nickname + '」！快来测测你的是什么？',
+      url: url
+    }).catch(function() {
+      // 用户取消或不支持，用弹窗兜底
+      document.getElementById('shareOverlay').classList.add('show');
+    });
+  } else {
+    document.getElementById('shareOverlay').classList.add('show');
+  }
+}
+
+function copyLink() {
+  var inp = document.getElementById('shareUrl');
+  inp.select();
+  document.execCommand('copy');
+  // 移动端兼容
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(window.currentShareUrl);
+  }
+  document.getElementById('copiedMsg').style.display = 'block';
+  setTimeout(function() {
+    document.getElementById('copiedMsg').style.display = 'none';
+  }, 2000);
+}
+
+function closeShare() {
+  document.getElementById('shareOverlay').classList.remove('show');
+  document.getElementById('copiedMsg').style.display = 'none';
+}
+
+// 点击遮罩关闭
+document.getElementById('shareOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeShare();
+});
+
+function restart() {
+  localStorage.removeItem('mbti_result');
+  localStorage.removeItem('mbti_progress');
+  state.result = null;
+  showPage('home');
+}
+
+function viewHistory() {
+  var saved = localStorage.getItem('mbti_result');
+  if (saved) {
+    state.result = JSON.parse(saved);
+    renderResult();
+  }
+}
+
+// 保存/恢复进度
+function saveProgress() {
+  if (state.answers.length > 0) {
+    localStorage.setItem('mbti_progress', JSON.stringify({
+      questions: state.questions.map(function(q) { return q.id; }),
+      answers: state.answers, ci: state.ci
+    }));
+  }
+}
+
+// ==================== 初始化 ====================
+(function init() {
+  // 检查是否有未完成的进度
+  var saved = localStorage.getItem('mbti_progress');
+  if (saved) {
+    try {
+      var data = JSON.parse(saved);
+      if (data.answers && data.answers.length > 0 && data.answers.length < 24) {
+        var ok = confirm('你上次还有未完成的测试（已完成 ' + data.answers.length + '/24 题），是否继续？');
+        if (ok) {
+          // 用 id 还原题目顺序
+          var idMap = {};
+          QUESTIONS.forEach(function(q) { idMap[q.id] = q; });
+          state.questions = data.questions.map(function(id) { return idMap[id]; }).filter(Boolean);
+          state.answers = data.answers; state.ci = data.ci;
+          showPage('test'); renderQuestion(); return;
+        }
+      }
+    } catch(e) {}
+    localStorage.removeItem('mbti_progress');
+  }
+
+  showPage('home');
+})();
+</script>
+</body>
+</html>
